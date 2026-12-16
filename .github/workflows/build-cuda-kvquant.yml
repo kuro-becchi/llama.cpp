@@ -1,7 +1,7 @@
 # Place at .github/workflows/build-cuda-kvquant.yml in the public fork.
 # Purpose: Windows CUDA build of llama.cpp v1.2.0 (official tag) with the
 # mixed K q8_0 / V q4_0 FlashAttention kernel compiled in.
-# v3: checkout pinned to tag v1.2.0; windows-2022, Ninja, vcvars, CCCL pin
+# v4: checkout upstream ggml-org/llama.cpp tag v1.2.0 (fork has no tags); windows-2022, Ninja, vcvars, CCCL pin
 # kept from v2 (aligned with upstream build-cuda-windows.yml).
 name: build-cuda-kvquant
 
@@ -17,6 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          repository: ggml-org/llama.cpp
           ref: v1.2.0
 
       - name: Install CUDA Toolkit
