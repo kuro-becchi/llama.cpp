@@ -1,8 +1,8 @@
 # Place at .github/workflows/build-cuda-kvquant.yml in the public fork.
-# Purpose: Windows CUDA build with the mixed K q8_0 / V q4_0 FlashAttention
-# kernel compiled in, for KV-cache quantization measurement only.
-# v2: aligned with upstream build-cuda-windows.yml (windows-2022 runner,
-# local CUDA setup action, Ninja, vcvars, CCCL pin for CUDA 12.4).
+# Purpose: Windows CUDA build of llama.cpp v1.2.0 (official tag) with the
+# mixed K q8_0 / V q4_0 FlashAttention kernel compiled in.
+# v3: checkout pinned to tag v1.2.0; windows-2022, Ninja, vcvars, CCCL pin
+# kept from v2 (aligned with upstream build-cuda-windows.yml).
 name: build-cuda-kvquant
 
 on:
@@ -16,6 +16,8 @@ jobs:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: v1.2.0
 
       - name: Install CUDA Toolkit
         uses: ./.github/actions/windows-setup-cuda
@@ -43,6 +45,6 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: llama-server-cuda-kvquant-win-x64
+          name: llama-server-cuda-kvquant-v120-win-x64
           path: build/bin/Release/
           if-no-files-found: error
