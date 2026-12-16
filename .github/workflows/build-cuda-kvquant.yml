@@ -1,0 +1,44 @@
+# Place at .github/workflows/build-cuda-kvquant.yml in the public fork.
+# Purpose: Windows CUDA build with the mixed K q8_0 / V q4_0 FlashAttention
+# kernel compiled in, for KV-cache quantization measurement only.
+name: build-cuda-kvquant
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install CUDA Toolkit
+        uses: Jimver/cuda-toolkit@v0.2.21
+        with:
+          cuda: '12.4.0'
+          method: 'network'
+          sub-packages: '["nvcc", "cudart", "cublas", "cublas_dev"]'
+
+      - name: Configure
+        shell: pwsh
+        run: |
+          cmake -B build -A x64 `
+            -DGGML_CUDA=ON `
+            -DCMAKE_CUDA_ARCHITECTURES=75 `
+            -DGGML_CUDA_FA_QUANTS="q4_0-q4_0;q8_0-q8_0;f16-f16;bf16-bf16;f8_e4m3-f8_e4m3;q8_0-q4_0" `
+            -DLLAMA_CURL=OFF `
+            -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build llama-server
+        shell: pwsh
+        run: cmake --build build --config Release --target llama-server -j $env:NUMBER_OF_PROCESSORS
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: llama-server-cuda-kvquant-win-x64
+          path: build/bin/Release/
+          if-no-files-found: error
